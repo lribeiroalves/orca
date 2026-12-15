@@ -4,34 +4,32 @@ import { exibirMensagem } from "./flash_messages.js";
 function inputValorCompra(event) {
     let valorAtual = $(this).val();
 
-    // Deixa apenas numeros, pontos e virgulas
-    valorAtual = valorAtual.replace(/[^0-9.,]/g, '');
+    // Conta os sinais de menos: quantidade ímpar ativa o negativo, par volta para positivo
+    // Isso permite digitar "-" em qualquer momento para alternar o sinal
+    const qtdSinaisMenos = (valorAtual.match(/-/g) || []).length;
+    const ehNegativo = qtdSinaisMenos % 2 !== 0;
 
-    // Troca pontos por virgulas
-    valorAtual = valorAtual.replace(/\./g, ',');
+    // Remove tudo que não for número
+    let apenasNumeros = valorAtual.replace(/\D/g, '');
 
-    const partes = valorAtual.split(',');
-
-    // Nao aceita que o primeiro char seja virgula
-    if (partes[0].length === 0) {
-        $(this).val('');
-        return;
+    // Evita NaN caso o usuário apague todo o conteúdo
+    if (apenasNumeros === '') {
+        apenasNumeros = '0';
     }
 
-    // Nao aceita que tenha mais de uma virgula
-    if (partes.length > 2) {
-        valorAtual = partes[0] + ',' + partes.slice(1).join('').replace(/,/g, '');
+    // Trata os dígitos como centavos e divide por 100
+    const valorNumerico = parseInt(apenasNumeros, 10) / 100;
+
+    // Formata sempre com 2 casas decimais e vírgula
+    let valorFormatado = valorNumerico.toFixed(2).replace('.', ',');
+
+    // Aplica o sinal negativo se estiver ativo
+    if (ehNegativo) {
+        valorFormatado = '-' + valorFormatado;
     }
 
-    // aceita apenas 2 digitos apos a virgula
-    const partesFinais = valorAtual.split(',');
-    if (partesFinais.length === 2) {
-        let decimais = partesFinais[1].substring(0, 2);
-        valorAtual = partesFinais[0] + ',' + decimais;
-    }
-
-    $(this).val(valorAtual);
-};
+    $(this).val(valorFormatado);
+}
 
 
 function inputParcelaCompra(event) {
